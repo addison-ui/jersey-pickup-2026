@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Main Baker Sports Summer 2026 – Master Player List</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy-mid: #122040;
+    --red: #c0392b;
+    --red-light: #e74c3c;
+    --gold: #f0b429;
+    --white: #f5f5f0;
+    --gray: #8a8a8a;
+    --row-even: #111e35;
+    --row-odd: #0d1929;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'IBM Plex Mono', monospace;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0a1628 0%, #1a2e50 50%, #0a1628 100%);
+    border-bottom: 3px solid var(--red);
+    padding: 32px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(192,57,43,0.04) 20px,
+      rgba(192,57,43,0.04) 21px
+    );
+  }
+
+  header h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(22px, 5vw, 40px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--white);
+    position: relative;
+  }
+  header h1 span { color: var(--red-light); }
+  header p {
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    position: relative;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px 20px 0;
+    align-items: center;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    background: var(--navy-mid);
+    border: 1px solid #2a3f60;
+    border-radius: 4px;
+    color: var(--white);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    padding: 9px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--red); }
+  .search-box::placeholder { color: #445; }
+
+  select {
+    background: var(--navy-mid);
+    border: 1px solid #2a3f60;
+    border-radius: 4px;
+    color: var(--white);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 9px 12px;
+    outline: none;
+    cursor: pointer;
+  }
+  select:focus { border-color: var(--red); }
+
+  .count-badge {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 20px 0;
+    border-radius: 6px;
+    border: 1px solid #1e3254;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 560px;
+  }
+
+  thead tr {
+    background: var(--red);
+  }
+  thead th {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 11px 14px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    color: #fff;
+  }
+  thead th:hover { background: var(--red-light); }
+  thead th .sort-icon { margin-left: 4px; opacity: 0.6; }
+
+  tbody tr {
+    border-bottom: 1px solid #1a2d4a;
+    transition: background 0.15s;
+  }
+  tbody tr:nth-child(odd)  { background: var(--row-odd); }
+  tbody tr:nth-child(even) { background: var(--row-even); }
+  tbody tr:hover { background: #1b3058; }
+  tbody tr.hidden { display: none; }
+
+  td {
+    padding: 9px 14px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  td.num {
+    color: var(--gray);
+    font-size: 11px;
+    width: 36px;
+    text-align: center;
+  }
+
+  td.name-last  { font-weight: 500; color: var(--white); }
+  td.name-first { color: #b0c4de; }
+
+  td.team {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  td.pickup {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Pickup location color coding */
+  .loc-tampa        { color: #5dade2; }
+  .loc-fort-lauderdale { color: #58d68d; }
+  .loc-jacksonville { color: #f39c12; }
+  .loc-fort-myers   { color: #af7ac5; }
+  .loc-savannah     { color: #f1948a; }
+  .loc-eustis       { color: #76d7c4; }
+  .loc-ship         { color: #f0e68c; }
+
+  .team-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    background: rgba(192,57,43,0.15);
+    border: 1px solid rgba(192,57,43,0.3);
+    color: #e8c3bf;
+  }
+
+  .section-header {
+    background: linear-gradient(90deg, #162440, #0d1929);
+    border-top: 2px solid var(--gold);
+    border-bottom: 1px solid #1e3254;
+  }
+  .section-header td {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-transform: uppercase;
+    padding: 8px 14px;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 40px;
+    color: var(--gray);
+    font-size: 13px;
+    display: none;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 20px 0;
+    font-size: 11px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span style="color:#fff;">Jersey Pickup</span></h1>
+  <p>Master Player Roster &nbsp;·&nbsp; Summer 2026</p>
+</header>
+
+<div class="legend">
+  <span style="color:var(--gray);margin-right:4px;font-family:Oswald,sans-serif;letter-spacing:.08em;font-size:11px;text-transform:uppercase;">Pickup:</span>
+  <div class="legend-item"><div class="legend-dot" style="background:#5dade2"></div><span class="loc-tampa">Tampa</span></div>
+  <div class="legend-item"><div class="legend-dot" style="background:#58d68d"></div><span class="loc-fort-lauderdale">Fort Lauderdale</span></div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f39c12"></div><span class="loc-jacksonville">Jacksonville</span></div>
+  <div class="legend-item"><div class="legend-dot" style="background:#af7ac5"></div><span class="loc-fort-myers">Fort Myers</span></div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f1948a"></div><span class="loc-savannah">Savannah</span></div>
+  <div class="legend-item"><div class="legend-dot" style="background:#76d7c4"></div><span class="loc-eustis">Eustis</span></div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f0e68c"></div><span class="loc-ship">Ship</span></div>
+</div>
+
+<div class="controls">
+  <input class="search-box" type="text" id="searchInput" placeholder="Search player, team, or location…" oninput="filterTable()">
+  <select id="locationFilter" onchange="filterTable()">
+    <option value="">All Locations</option>
+    <option>Tampa</option>
+    <option>Fort Lauderdale</option>
+    <option>Jacksonville</option>
+    <option>Fort Myers</option>
+    <option>Savannah</option>
+    <option>Eustis</option>
+    <option>Ship</option>
+  </select>
+  <select id="teamFilter" onchange="filterTable()">
+    <option value="">All Teams</option>
+  </select>
+  <span class="count-badge" id="countBadge"></span>
+</div>
+
+<div class="table-wrap">
+<table id="playerTable">
+<thead>
+  <tr>
+    <th onclick="sortTable(0)">#<span class="sort-icon">↕</span></th>
+    <th onclick="sortTable(1)">Last Name<span class="sort-icon">↕</span></th>
+    <th onclick="sortTable(2)">First Name<span class="sort-icon">↕</span></th>
+    <th onclick="sortTable(3)">Team<span class="sort-icon">↕</span></th>
+    <th onclick="sortTable(4)">Pickup Location<span class="sort-icon">↕</span></th>
+  </tr>
+</thead>
+<tbody id="playerBody">
+</tbody>
+</table>
+<div class="no-results" id="noResults">No players match your search.</div>
+</div>
+
+<script>
+const players = [
+  // ── 2029 SCOUT PASCUAL ──
+  { team:"2029 Scout Pascual", first:"Tripp",    last:"Korb",        loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Billy",    last:"Shephard",    loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Dane",     last:"Miyashiro",   loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Will",     last:"Dunn",        loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Andrew",   last:"Wallace",     loc:"Savannah" },
+  { team:"2029 Scout Pascual", first:"Grayson",  last:"Mazzola",     loc:"Fort Lauderdale" },
+  { team:"2029 Scout Pascual", first:"Sam",      last:"Klimtzak",    loc:"Jacksonville" },
+  { team:"2029 Scout Pascual", first:"Jake",     last:"Murray",      loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Carter",   last:"Lieb",        loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Samson",   last:"Stone",       loc:"Fort Lauderdale" },
+  { team:"2029 Scout Pascual", first:"Mason",    last:"Frey",        loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Britton",  last:"Brian",       loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Jairo",    last:"Castillo (JJ)",loc:"Fort Lauderdale" },
+  { team:"2029 Scout Pascual", first:"Eli",      last:"Cruz",        loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Landon",   last:"Thompson",    loc:"Tampa" },
+  { team:"2029 Scout Pascual", first:"Easton",   last:"Hicks",       loc:"Fort Myers" },
+  { team:"2029 Scout Pascual", first:"Mason",    last:"Pearce",      loc:"Fort Myers" },
+
+  // ── 2029 SCOUT WISSER ──
+  { team:"2029 Scout Wisser", first:"Marco",   last:"Rios",       loc:"Fort Lauderdale" },
+  { team:"2029 Scout Wisser", first:"Lucas",   last:"Carpenter",  loc:"Fort Myers" },
+  { team:"2029 Scout Wisser", first:"Aiden",   last:"Trapani",    loc:"Tampa" },
+  { team:"2029 Scout Wisser", first:"Avery",   last:"LeGree",     loc:"Savannah" },
+  { team:"2029 Scout Wisser", first:"Braden",  last:"Johns",      loc:"Tampa" },
+  { team:"2029 Scout Wisser", first:"Alec",    last:"Gallardo",   loc:"Fort Lauderdale" },
+  { team:"2029 Scout Wisser", first:"Robby",   last:"Bonanno",    loc:"Tampa" },
+  { team:"2029 Scout Wisser", first:"Sam",     last:"Seckinger",  loc:"Tampa" },
+  { team:"2029 Scout Wisser", first:"Nicolas", last:"Ochoa",      loc:"Fort Lauderdale" },
+  { team:"2029 Scout Wisser", first:"Ty",      last:"Minerva",    loc:"Fort Myers" },
+  { team:"2029 Scout Wisser", first:"Adrian",  last:"Ochoa",      loc:"Fort Lauderdale" },
+  { team:"2029 Scout Wisser", first:"Owen",    last:"Schmitt",    loc:"Tampa" },
+  { team:"2029 Scout Wisser", first:"Will",    last:"Dixon",      loc:"Savannah" },
+  { team:"2029 Scout Wisser", first:"Beckett", last:"Lavenia",    loc:"Fort Myers" },
+  { team:"2029 Scout Wisser", first:"Bikos",   last:"Channing",   loc:"Fort Lauderdale" },
+  { team:"2029 Scout Wisser", first:"Max",     last:"Quintero",   loc:"Tampa" },
+
+  // ── 2029 UNITED CATES ──
+  { team:"2029 United Cates", first:"Samuel",        last:"Ortmeier",   loc:"Tampa" },
+  { team:"2029 United Cates", first:"Jacob",         last:"Kuipers",    loc:"Tampa" },
+  { team:"2029 United Cates", first:"Riley",         last:"Garcia",     loc:"Fort Lauderdale" },
+  { team:"2029 United Cates", first:"Angel Gabriel", last:"Camacho",    loc:"Tampa" },
+  { team:"2029 United Cates", first:"Jackson",       last:"Adams",      loc:"Tampa" },
+  { team:"2029 United Cates", first:"Benjamin",      last:"Fanelli",    loc:"Tampa" },
+  { team:"2029 United Cates", first:"Preston",       last:"Katz",       loc:"Tampa" },
+  { team:"2029 United Cates", first:"Colton",        last:"Sambito",    loc:"Jacksonville" },
+  { team:"2029 United Cates", first:"Javier",        last:"Vega Jr",    loc:"Tampa" },
+  { team:"2029 United Cates", first:"Jagger",        last:"Coil",       loc:"Tampa" },
+  { team:"2029 United Cates", first:"Kyler",         last:"Rickenbach", loc:"Tampa" },
+  { team:"2029 United Cates", first:"Hank",          last:"Hnath",      loc:"Jacksonville" },
+  { team:"2029 United Cates", first:"Toby",          last:"Jackson",    loc:"Jacksonville" },
+  { team:"2029 United Cates", first:"Luke",          last:"Bryant",     loc:"Fort Myers" },
+  { team:"2029 United Cates", first:"Christopher",   last:"Huard",      loc:"Fort Lauderdale" },
+  { team:"2029 United Cates", first:"Tyler",         last:"Dejnak",     loc:"Fort Lauderdale" },
+  { team:"2029 United Cates", first:"Cooper",        last:"Cruz",       loc:"Tampa" },
+  { team:"2029 United Cates", first:"Cody",          last:"Carson",     loc:"Fort Myers" },
+  { team:"2029 United Cates", first:"Landon",        last:"Lamrouex",   loc:"Tampa" },
+
+  // ── 2027 SCOUT OLASIN ──
+  { team:"2027 Scout Olasin", first:"Aiden",     last:"Cary",        loc:"Fort Myers" },
+  { team:"2027 Scout Olasin", first:"Brody",     last:"Baxmann",     loc:"Fort Myers" },
+  { team:"2027 Scout Olasin", first:"Kaleb",     last:"Stockwell",   loc:"Jacksonville" },
+  { team:"2027 Scout Olasin", first:"Austin",    last:"Stalbird",    loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Kaden",     last:"Kenny",       loc:"Jacksonville" },
+  { team:"2027 Scout Olasin", first:"Alex",      last:"Wise",        loc:"Ship" },
+  { team:"2027 Scout Olasin", first:"Rocco",     last:"Baer",        loc:"Fort Myers" },
+  { team:"2027 Scout Olasin", first:"Lucas",     last:"Farrar",      loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Roman",     last:"Garcia",      loc:"Fort Myers" },
+  { team:"2027 Scout Olasin", first:"Moises",    last:"Gudino",      loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Preston",   last:"Matricardi",  loc:"Jacksonville" },
+  { team:"2027 Scout Olasin", first:"Peyton",    last:"Warner",      loc:"Fort Lauderdale" },
+  { team:"2027 Scout Olasin", first:"Ethan",     last:"Savinon",     loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Ashton",    last:"Cox",         loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Sammy",     last:"Echeverry",   loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Blayden",   last:"Caballero",   loc:"Fort Lauderdale" },
+  { team:"2027 Scout Olasin", first:"Leo",       last:"Reina",       loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Julian",    last:"Rodriguez",   loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Grant",     last:"Timmons",     loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Matt",      last:"Werner",      loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Jack",      last:"Franklin",    loc:"Jacksonville" },
+  { team:"2027 Scout Olasin", first:"Kane",      last:"Garcia",      loc:"Tampa" },
+  { team:"2027 Scout Olasin", first:"Fransisco", last:"Rojas",       loc:"Tampa" },
+
+  // ── 2027 SCOUT MCCOY ──
+  { team:"2027 Scout McCoy", first:"Nelson",      last:"Ong",       loc:"Ship" },
+  { team:"2027 Scout McCoy", first:"Jd",          last:"James",     loc:"Tampa" },
+  { team:"2027 Scout McCoy", first:"Kevin",       last:"Sullivan",  loc:"Jacksonville" },
+  { team:"2027 Scout McCoy", first:"Jack",        last:"Hurlburt",  loc:"Tampa" },
+  { team:"2027 Scout McCoy", first:"JaRod",       last:"Flowers",   loc:"Jacksonville" },
+  { team:"2027 Scout McCoy", first:"Dominic",     last:"Ferreira",  loc:"Fort Lauderdale" },
+  { team:"2027 Scout McCoy", first:"Gavin",       last:"Shefsky",   loc:"Tampa" },
+  { team:"2027 Scout McCoy", first:"Omari",       last:"Burse",     loc:"Savannah" },
+  { team:"2027 Scout McCoy", first:"Boston",      last:"Selig",     loc:"Fort Myers" },
+  { team:"2027 Scout McCoy", first:"Adrian",      last:"Alfonso",   loc:"Fort Lauderdale" },
+  { team:"2027 Scout McCoy", first:"Jaeger",      last:"Bedford",   loc:"Tampa" },
+  { team:"2027 Scout McCoy", first:"Dylan",       last:"Monile",    loc:"Tampa" },
+  { team:"2027 Scout McCoy", first:"Taylor",      last:"Ancheta",   loc:"Fort Lauderdale" },
+  { team:"2027 Scout McCoy", first:"Bryson",      last:"Mitchell",  loc:"Tampa" },
+  { team:"2027 Scout McCoy", first:"Caleb",       last:"Stanton",   loc:"Jacksonville" },
+  { team:"2027 Scout McCoy", first:"Paul (Trace)",last:"Zalman",    loc:"Fort Lauderdale" },
+  { team:"2027 Scout McCoy", first:"Nolan",       last:"Hartley",   loc:"Tampa" },
+  { team:"2027 Scout McCoy", first:"Joel",        last:"Ortiz",     loc:"Eustis" },
+  { team:"2027 Scout McCoy", first:"Alejandro J", last:"Rivero",    loc:"Fort Lauderdale" },
+  { team:"2027 Scout McCoy", first:"Ethan",       last:"Bissell",   loc:"Jacksonville" },
+  { team:"2027 Scout McCoy", first:"Austin",      last:"Smith",     loc:"Jacksonville" },
+  { team:"2027 Scout McCoy", first:"Nolan",       last:"Parmer",    loc:"Tampa" },
+  { team:"2027 Scout McCoy", first:"Brant",       last:"Rivera",    loc:"Tampa" },
+  { team:"2027 Scout McCoy", first:"Sterling",    last:"Reed",      loc:"Tampa" },
+
+  // ── 2027 SCOUT MENENDEZ ──
+  { team:"2027 Scout Menendez", first:"Teegan",     last:"Turner",    loc:"Fort Myers" },
+  { team:"2027 Scout Menendez", first:"Ryder",      last:"Fogler",    loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Bryce",      last:"Besece",    loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Josiah",     last:"Guevara",   loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Joiner",     last:"Uhrich",    loc:"Savannah" },
+  { team:"2027 Scout Menendez", first:"Eddie",      last:"Orchard",   loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Johnny",     last:"Adams",     loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Bryan",      last:"Eberly",    loc:"Jacksonville" },
+  { team:"2027 Scout Menendez", first:"JD",         last:"Haughey",   loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Jaden",      last:"Sosa",      loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Kiano",      last:"Noa",       loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Josh",       last:"Rogerson",  loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Jackson",    last:"Menendez",  loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Alejandro",  last:"Fernandez", loc:"Fort Lauderdale" },
+  { team:"2027 Scout Menendez", first:"Ryan",       last:"Dejnak",    loc:"Fort Lauderdale" },
+  { team:"2027 Scout Menendez", first:"Jose",       last:"Hernandez", loc:"Fort Lauderdale" },
+  { team:"2027 Scout Menendez", first:"Cole",       last:"Davidson",  loc:"Jacksonville" },
+  { team:"2027 Scout Menendez", first:"Trey",       last:"Glaser",    loc:"Fort Lauderdale" },
+  { team:"2027 Scout Menendez", first:"Cooper",     last:"Jones",     loc:"Jacksonville" },
+  { team:"2027 Scout Menendez", first:"Nico",       last:"Perez",     loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Miguel",     last:"Roa",       loc:"Tampa" },
+  { team:"2027 Scout Menendez", first:"Brady",      last:"Marshal",   loc:"Tampa" },
+
+  // ── 2027 UNITED THOMAS ──
+  { team:"2027 United Thomas", first:"Benji",      last:"Cohen",       loc:"Fort Lauderdale" },
+  { team:"2027 United Thomas", first:"Valentino",  last:"Prieto",      loc:"Tampa" },
+  { team:"2027 United Thomas", first:"Layton",     last:"Chandler",    loc:"Ship" },
+  { team:"2027 United Thomas", first:"Bryce",      last:"Moody",       loc:"Fort Lauderdale" },
+  { team:"2027 United Thomas", first:"Payton",     last:"Sharpe",      loc:"Jacksonville" },
+  { team:"2027 United Thomas", first:"AJ",         last:"Wright",      loc:"Fort Lauderdale" },
+  { team:"2027 United Thomas", first:"Gavin",      last:"Dealy",       loc:"Ship" },
+  { team:"2027 United Thomas", first:"David",      last:"Paredes",     loc:"Tampa" },
+  { team:"2027 United Thomas", first:"Dylan",      last:"Williams",    loc:"Tampa" },
+  { team:"2027 United Thomas", first:"Aaden",      last:"Hernandez",   loc:"Tampa" },
+  { team:"2027 United Thomas", first:"Joshua",     last:"Stembridge",  loc:"Jacksonville" },
+  { team:"2027 United Thomas", first:"Giancarlo",  last:"Gandarilla",  loc:"Fort Lauderdale" },
+  { team:"2027 United Thomas", first:"Brady",      last:"Lavenia",     loc:"Fort Myers" },
+  { team:"2027 United Thomas", first:"Javier",     last:"Suniaga",     loc:"Tampa" },
+  { team:"2027 United Thomas", first:"Ben",        last:"Fineberg",    loc:"Ship" },
+  { team:"2027 United Thomas", first:"Jackson",    last:"Palmer",      loc:"Tampa" },
+  { team:"2027 United Thomas", first:"Gabriel",    last:"Martinez",    loc:"Fort Lauderdale" },
+  { team:"2027 United Thomas", first:"Kenneth",    last:"Martinez",    loc:"Fort Lauderdale" },
+  { team:"2027 United Thomas", first:"Payton",     last:"Woodward",    loc:"Eustis" },
+
+  // ── 2028 SCOUT LAWSON ──
+  { team:"2028 Scout Lawson", first:"Landon",   last:"Harris",     loc:"Savannah" },
+  { team:"2028 Scout Lawson", first:"Noah",     last:"Harris",     loc:"Savannah" },
+  { team:"2028 Scout Lawson", first:"Gavin",    last:"Lopez",      loc:"Tampa" },
+  { team:"2028 Scout Lawson", first:"Kyle",     last:"Green",      loc:"Fort Myers" },
+  { team:"2028 Scout Lawson", first:"Justin",   last:"Losinski",   loc:"Tampa" },
+  { team:"2028 Scout Lawson", first:"Mason",    last:"Warren",     loc:"Tampa" },
+  { team:"2028 Scout Lawson", first:"Hudson",   last:"Rivera",     loc:"Tampa" },
+  { team:"2028 Scout Lawson", first:"Trigg",    last:"Listerman",  loc:"Tampa" },
+  { team:"2028 Scout Lawson", first:"Blake",    last:"Hafner",     loc:"Tampa" },
+  { team:"2028 Scout Lawson", first:"Jessie",   last:"Feast",      loc:"Fort Myers" },
+  { team:"2028 Scout Lawson", first:"Mason",    last:"Greco",      loc:"Tampa" },
+  { team:"2028 Scout Lawson", first:"Fabian",   last:"Olivares",   loc:"Fort Lauderdale" },
+  { team:"2028 Scout Lawson", first:"Kade",     last:"Maltz",      loc:"Tampa" },
+  { team:"2028 Scout Lawson", first:"Conner",   last:"McGuire",    loc:"Tampa" },
+  { team:"2028 Scout Lawson", first:"Nico",     last:"Ayars",      loc:"Fort Myers" },
+  { team:"2028 Scout Lawson", first:"Noa",      last:"Das",        loc:"Fort Lauderdale" },
+  { team:"2028 Scout Lawson", first:"Chirs",    last:"Amador",     loc:"Fort Lauderdale" },
+
+  // ── 2028 SCOUT DEBENEDETTO ──
+  { team:"2028 Scout DeBenedetto", first:"Luca",      last:"Gonzalez",    loc:"Tampa" },
+  { team:"2028 Scout DeBenedetto", first:"Braden",    last:"Alexander",   loc:"Fort Lauderdale" },
+  { team:"2028 Scout DeBenedetto", first:"Matthew",   last:"Cambert",     loc:"Fort Lauderdale" },
+  { team:"2028 Scout DeBenedetto", first:"Damon",     last:"DesRochers",  loc:"Fort Lauderdale" },
+  { team:"2028 Scout DeBenedetto", first:"Ford",      last:"Mercer",      loc:"Jacksonville" },
+  { team:"2028 Scout DeBenedetto", first:"Pierce",    last:"Weyland",     loc:"Fort Lauderdale" },
+  { team:"2028 Scout DeBenedetto", first:"Carter",    last:"Kemmerling",  loc:"Eustis" },
+  { team:"2028 Scout DeBenedetto", first:"Maddox",    last:"Antheil",     loc:"Fort Lauderdale" },
+  { team:"2028 Scout DeBenedetto", first:"Jackson",   last:"Antheil",     loc:"Tampa" },
+  { team:"2028 Scout DeBenedetto", first:"Amani",     last:"Davila",      loc:"Tampa" },
+  { team:"2028 Scout DeBenedetto", first:"Liam",      last:"Wallace",     loc:"Fort Lauderdale" },
+  { team:"2028 Scout DeBenedetto", first:"Cooper",    last:"Gunderson",   loc:"Tampa" },
+  { team:"2028 Scout DeBenedetto", first:"Romie",     last:"Afanador",    loc:"Fort Myers" },
+  { team:"2028 Scout DeBenedetto", first:"Tristan",   last:"Beatty",      loc:"Tampa" },
+  { team:"2028 Scout DeBenedetto", first:"Brody",     last:"Barnes",      loc:"Jacksonville" },
+  { team:"2028 Scout DeBenedetto", first:"Aliash",    last:"Segui",       loc:"Tampa" },
+  { team:"2028 Scout DeBenedetto", first:"Boyd",      last:"Nelson",      loc:"Jacksonville" },
+  { team:"2028 Scout DeBenedetto", first:"Kendall",   last:"Charlery",    loc:"Tampa" },
+
+  // ── 2028 UNITED MERRELL ──
+  { team:"2028 United Merrell", first:"Carter",   last:"Atwood",     loc:"Tampa" },
+  { team:"2028 United Merrell", first:"Willy",    last:"Aybar",      loc:"Fort Lauderdale" },
+  { team:"2028 United Merrell", first:"Will",     last:"Eaton",      loc:"Fort Lauderdale" },
+  { team:"2028 United Merrell", first:"Gavin",    last:"Suazo",      loc:"Fort Lauderdale" },
+  { team:"2028 United Merrell", first:"Carlos",   last:"Rodriguez",  loc:"Fort Lauderdale" },
+  { team:"2028 United Merrell", first:"Eli",      last:"Sabatino",   loc:"Tampa" },
+  { team:"2028 United Merrell", first:"Will",     last:"Hedlund",    loc:"Fort Myers" },
+  { team:"2028 United Merrell", first:"Joey",     last:"Hageman",    loc:"Tampa" },
+  { team:"2028 United Merrell", first:"Elliot",   last:"Zeigler",    loc:"Savannah" },
+  { team:"2028 United Merrell", first:"Nicholas", last:"Wright",     loc:"Tampa" },
+  { team:"2028 United Merrell", first:"Harper",   last:"Galavis",    loc:"Eustis" },
+  { team:"2028 United Merrell", first:"Reid",     last:"Morris",     loc:"Fort Lauderdale" },
+  { team:"2028 United Merrell", first:"Jake",     last:"Vogel",      loc:"Fort Lauderdale" },
+  { team:"2028 United Merrell", first:"Liam",     last:"Caban",      loc:"Fort Lauderdale" },
+
+  // ── 2028 UNITED SEVERIDT ──
+  { team:"2028 United Severidt", first:"Ethan",    last:"Cason",        loc:"Fort Lauderdale" },
+  { team:"2028 United Severidt", first:"Evan",     last:"Melcon",       loc:"Fort Lauderdale" },
+  { team:"2028 United Severidt", first:"Cruz",     last:"Noir-Jones",   loc:"Jacksonville" },
+  { team:"2028 United Severidt", first:"Trey",     last:"Fountain",     loc:"Fort Lauderdale" },
+  { team:"2028 United Severidt", first:"Zach",     last:"Jaffe",        loc:"Tampa" },
+  { team:"2028 United Severidt", first:"Joel",     last:"Jaffe",        loc:"Tampa" },
+  { team:"2028 United Severidt", first:"Andrew",   last:"Gonzalez",     loc:"Fort Myers" },
+  { team:"2028 United Severidt", first:"RJ",       last:"Barroso",      loc:"Fort Lauderdale" },
+  { team:"2028 United Severidt", first:"Ryan",     last:"Lennerth",     loc:"Tampa" },
+  { team:"2028 United Severidt", first:"Ethan",    last:"Cromer",       loc:"Fort Myers" },
+  { team:"2028 United Severidt", first:"Evan",     last:"McDonald",     loc:"Jacksonville" },
+  { team:"2028 United Severidt", first:"AJ",       last:"MacKendrick",  loc:"Jacksonville" },
+  { team:"2028 United Severidt", first:"Conor",    last:"Riley",        loc:"Jacksonville" },
+  { team:"2028 United Severidt", first:"Nicholas", last:"Trevilla",     loc:"Fort Lauderdale" },
+  { team:"2028 United Severidt", first:"AJ",       last:"Ford",         loc:"Tampa" },
+  { team:"2028 United Severidt", first:"Dominic",  last:"Iafrate",      loc:"Tampa" },
+
+  // ── 2030 SCOUT MADSEN ──
+  { team:"2030 Scout Madsen", first:"Dawsen",   last:"Carll",       loc:"Tampa" },
+  { team:"2030 Scout Madsen", first:"Tucker",   last:"Farrar",      loc:"Jacksonville" },
+  { team:"2030 Scout Madsen", first:"Arthur",   last:"Holland",     loc:"Tampa" },
+  { team:"2030 Scout Madsen", first:"Hudo",     last:"Straw",       loc:"Jacksonville" },
+  { team:"2030 Scout Madsen", first:"Tyler",    last:"Gagnon",      loc:"Fort Lauderdale" },
+  { team:"2030 Scout Madsen", first:"Will",     last:"Galey",       loc:"Tampa" },
+  { team:"2030 Scout Madsen", first:"Ryker",    last:"Underwood",   loc:"Jacksonville" },
+  { team:"2030 Scout Madsen", first:"Pete",     last:"Dempsey",     loc:"Jacksonville" },
+  { team:"2030 Scout Madsen", first:"RJ",       last:"Mathis",      loc:"Jacksonville" },
+  { team:"2030 Scout Madsen", first:"Owen",     last:"Chapman",     loc:"Jacksonville" },
+  { team:"2030 Scout Madsen", first:"Miles",    last:"Allen",       loc:"Jacksonville" },
+  { team:"2030 Scout Madsen", first:"Karson",   last:"Gilmer",      loc:"Tampa" },
+  { team:"2030 Scout Madsen", first:"Tallon",   last:"Tufariello",  loc:"Tampa" },
+  { team:"2030 Scout Madsen", first:"Gabriel",  last:"Messing",     loc:"Tampa" },
+  { team:"2030 Scout Madsen", first:"Jayden",   last:"Portes",      loc:"Fort Myers" },
+  { team:"2030 Scout Madsen", first:"Gavin",    last:"LaChance",    loc:"Tampa" },
+
+  // ── 2030 SCOUT CHAPPELL ──
+  { team:"2030 Scout Chappell", first:"Jaxson",   last:"Sotomayor",  loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Tyler",    last:"Smith",      loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Jaxson",   last:"Soper",      loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Michael",  last:"Quevedo",    loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Luke",     last:"Griffis",    loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Easton",   last:"Hillaret",   loc:"Eustis" },
+  { team:"2030 Scout Chappell", first:"Jack",     last:"Sturdevant", loc:"Fort Myers" },
+  { team:"2030 Scout Chappell", first:"Channing", last:"Pate",       loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Karson",   last:"Blakney",    loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Zander",   last:"Johnson",    loc:"Tampa" },
+  { team:"2030 Scout Chappell", first:"Andrew",   last:"Stein",      loc:"Tampa" },
+  { team:"2030 Scout Chappell", first:"Mason",    last:"Corrao",     loc:"Tampa" },
+  { team:"2030 Scout Chappell", first:"Louis",    last:"DiMauro",    loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Brantley", last:"Jackson",    loc:"Tampa" },
+  { team:"2030 Scout Chappell", first:"Hayden",   last:"Crouse",     loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Hudson",   last:"Lewis",      loc:"Eustis" },
+  { team:"2030 Scout Chappell", first:"Blake",    last:"Soares",     loc:"Jacksonville" },
+  { team:"2030 Scout Chappell", first:"Anthony",  last:"Reid",       loc:"Jacksonville" },
+
+  // ── 2030 SCOUT KIRST ──
+  { team:"2030 Scout Kirst", first:"Landon",     last:"Williams",   loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"Luke",       last:"Alexander",  loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"Braden",     last:"Gossman",    loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"Isaiah",     last:"Hagist",     loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"Easton",     last:"Worsham",    loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"Sutton",     last:"Walling",    loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"Austin",     last:"Way",        loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"Chamberlin", last:"Smith",      loc:"Tampa" },
+  { team:"2030 Scout Kirst", first:"Jackson",    last:"Caputo",     loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"Colin",      last:"Fischer",    loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"Aiden",      last:"Moon",       loc:"Tampa" },
+  { team:"2030 Scout Kirst", first:"Cooper",     last:"Gustwick",   loc:"Savannah" },
+  { team:"2030 Scout Kirst", first:"Max",        last:"Mease",      loc:"Jacksonville" },
+  { team:"2030 Scout Kirst", first:"",           last:"Boescen",    loc:"Jacksonville" },
+
+  // ── 2030 UNITED SANTIAGO ──
+  { team:"2030 United Santiago", first:"Kiptyn",    last:"Tucker",     loc:"Tampa" },
+  { team:"2030 United Santiago", first:"Caden",     last:"Fey",        loc:"Fort Myers" },
+  { team:"2030 United Santiago", first:"August",    last:"Cleland",    loc:"Jacksonville" },
+  { team:"2030 United Santiago", first:"Tyler",     last:"Gutierrez",  loc:"Ship" },
+  { team:"2030 United Santiago", first:"Callan",    last:"Oniel",      loc:"Savannah" },
+  { team:"2030 United Santiago", first:"Austin",    last:"Wodehouse",  loc:"Jacksonville" },
+  { team:"2030 United Santiago", first:"Maykol",    last:"Ozuna",      loc:"Fort Lauderdale" },
+  { team:"2030 United Santiago", first:"Carter",    last:"Williams",   loc:"Tampa" },
+  { team:"2030 United Santiago", first:"Benson",    last:"Lazenby",    loc:"Tampa" },
+  { team:"2030 United Santiago", first:"Peyton",    last:"Shobe",      loc:"Tampa" },
+  { team:"2030 United Santiago", first:"Luke",      last:"Lefler",     loc:"Tampa" },
+  { team:"2030 United Santiago", first:"Luca",      last:"Magnone",    loc:"Fort Lauderdale" },
+  { team:"2030 United Santiago", first:"Kashton",   last:"Sanger",     loc:"Tampa" },
+  { team:"2030 United Santiago", first:"Henry",     last:"Freedman",   loc:"Fort Lauderdale" },
+  { team:"2030 United Santiago", first:"Xavier",    last:"Samuels",    loc:"Tampa" },
+  { team:"2030 United Santiago", first:"Christian", last:"Guede",      loc:"Fort Lauderdale" },
+  { team:"2030 United Santiago", first:"Declan",    last:"Stoner",     loc:"Jacksonville" },
+  { team:"2030 United Santiago", first:"Luis",      last:"Camara",     loc:"Tampa" },
+];
+
+// Populate team filter
+const teams = [...new Set(players.map(p => p.team))].sort();
+const teamSel = document.getElementById('teamFilter');
+teams.forEach(t => {
+  const o = document.createElement('option');
+  o.value = t; o.textContent = t;
+  teamSel.appendChild(o);
+});
+
+const locClass = {
+  'Tampa':'loc-tampa','Fort Lauderdale':'loc-fort-lauderdale',
+  'Jacksonville':'loc-jacksonville','Fort Myers':'loc-fort-myers',
+  'Savannah':'loc-savannah','Eustis':'loc-eustis','Ship':'loc-ship'
+};
+
+function buildTable(data) {
+  const tbody = document.getElementById('playerBody');
+  tbody.innerHTML = '';
+  let lastTeam = '', rowNum = 0;
+  data.forEach((p, i) => {
+    if (p.team !== lastTeam) {
+      const hr = document.createElement('tr');
+      hr.className = 'section-header';
+      hr.innerHTML = `<td colspan="5">⚾ ${p.team}</td>`;
+      tbody.appendChild(hr);
+      lastTeam = p.team;
+    }
+    rowNum++;
+    const tr = document.createElement('tr');
+    const cls = locClass[p.loc] || '';
+    tr.innerHTML = `
+      <td class="num">${rowNum}</td>
+      <td class="name-last">${p.last}</td>
+      <td class="name-first">${p.first}</td>
+      <td><span class="team-badge">${p.team}</span></td>
+      <td class="pickup ${cls}">${p.loc}</td>
+    `;
+    tr.dataset.search = `${p.first} ${p.last} ${p.team} ${p.loc}`.toLowerCase();
+    tbody.appendChild(tr);
+  });
+  document.getElementById('countBadge').textContent = `${rowNum} Players`;
+  document.getElementById('noResults').style.display = rowNum === 0 ? 'block' : 'none';
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const loc = document.getElementById('locationFilter').value;
+  const team = document.getElementById('teamFilter').value;
+  const filtered = players.filter(p => {
+    const str = `${p.first} ${p.last} ${p.team} ${p.loc}`.toLowerCase();
+    return (!q || str.includes(q))
+        && (!loc || p.loc === loc)
+        && (!team || p.team === team);
+  });
+  buildTable(filtered);
+}
+
+let sortDir = {};
+function sortTable(col) {
+  const keys = ['_num','last','first','team','loc'];
+  const key = keys[col];
+  sortDir[col] = !sortDir[col];
+  players.sort((a,b) => {
+    const av = a[key] || '', bv = b[key] || '';
+    return sortDir[col] ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+  filterTable();
+}
+
+buildTable(players);
+</script>
+</body>
+</html>
